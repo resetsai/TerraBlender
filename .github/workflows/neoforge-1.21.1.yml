@@ -30,6 +30,8 @@ jobs:
           test "$(git rev-parse '4.1.0^{}')" = 3d87bb542aada70ddc44366b5db34098a49bff8a
           git describe --tags --match '4.1.0'
           sed -i 's/"Common", "Fabric", "Forge", "NeoForge"/"Common", "NeoForge"/' settings.gradle
+          sed -i 's/gradle-8.10-bin/gradle-8.14.5-bin/' gradle/wrapper/gradle-wrapper.properties
+          sed -i 's/version "7.+"/version "7.0.192"/g' NeoForge/build.gradle
           bash gradlew --no-daemon --max-workers=3 --console=plain :NeoForge:jar :NeoForge:check
           cd NeoForge/build/libs
           ls -lah
