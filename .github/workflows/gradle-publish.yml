@@ -3,6 +3,7 @@ name: Publish
 on:
   workflow_dispatch:
   push:
+    branches-ignore: [build/neoforge-1.21.1]
 
 jobs:
   build:
