@@ -1,0 +1,48 @@
+name: TerraBlender 1.21.1 for NeoForge
+on:
+  push:
+    branches: [build/neoforge-1.21.1]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: c90344362b5e813c43f38fed19ea82412c1fffc3
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+      - name: Build NeoForge from the upstream 1.21.1 revision
+        run: |
+          set -euo pipefail
+          if ! git rev-parse --verify refs/tags/4.1.0; then
+            git fetch --no-tags https://github.com/Glitchfiend/TerraBlender.git refs/tags/4.1.0:refs/tags/4.1.0
+          fi
+          test "$(git rev-parse '4.1.0^{}')" = 3d87bb542aada70ddc44366b5db34098a49bff8a
+          git describe --tags --match '4.1.0'
+          sed -i 's/"Common", "Fabric", "Forge", "NeoForge"/"Common", "NeoForge"/' settings.gradle
+          bash gradlew --no-daemon --max-workers=3 --console=plain :NeoForge:jar :NeoForge:check
+          cd NeoForge/build/libs
+          ls -lah
+          file=TerraBlender-neoforge-1.21.1-4.1.0.8.jar
+          unzip -tq "$file"
+          unzip -p "$file" META-INF/neoforge.mods.toml | grep 'modId="terrablender"'
+          unzip -p "$file" META-INF/MANIFEST.MF | grep 'Implementation-Version: 4.1.0.8'
+          sha256sum "$file" | tee SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: TerraBlender-1.21.1-NeoForge
+          path: |
+            NeoForge/build/libs/TerraBlender-neoforge-1.21.1-4.1.0.8.jar
+            NeoForge/build/libs/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 1
